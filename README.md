@@ -42,7 +42,7 @@ There is no server and no key. Everything runs in your browser.
 | Satellite orbits | [CelesTrak](https://celestrak.org/), loaded at most once every six hours. `public/saved-orbits.json` is a copy from 1 January 2027, used only when the live list does not answer |
 | Earthquakes | [USGS](https://earthquake.usgs.gov/earthquakes/feed/) |
 | Volcanoes, wildfires, storms and ice | [NASA EONET](https://eonet.gsfc.nasa.gov/) |
-| Photos of the ground | [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api), part of NASA's Earth Science Data and Information System. They are daytime photos from one or two days ago |
+| Photos of the ground | [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api), part of NASA's Earth Science Data and Information System. They are daytime photos from one or two days ago. `src/earth.jpg` is a small copy of NASA's Blue Marble, shown while they load |
 | Country shapes | [Natural Earth](https://www.naturalearthdata.com/), public domain, through [world-atlas](https://github.com/topojson/world-atlas) |
 
 Satellite positions are worked out with [satellite.js](https://github.com/shashwatak/satellite-js) (MIT). They are for fun and for looking up, not for navigation. The data belongs to the sources above and keeps their terms.

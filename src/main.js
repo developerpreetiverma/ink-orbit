@@ -11,7 +11,7 @@ const make = (tag, props, ...kids) => { const node = Object.assign(document.crea
 const whole = (n) => Math.round(n).toLocaleString('en')
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
-const narrow = matchMedia('(max-width: 820px)')
+const narrow = matchMedia('(max-width: 820px) and (orientation: portrait)')
 const RATES = [[1, 'Real time'], [60, 'One minute a second'], [600, 'Ten minutes a second']]
 const LAYERS = [
   ['home', 'Space stations', 'people on board'],
@@ -25,12 +25,12 @@ const clock = () => Date.now() + state.shift
 
 // The free part of the page, where the globe goes
 function area() {
-  const w = innerWidth, h = innerHeight, tape = 76
+  const w = innerWidth, h = innerHeight, tape = h < 560 ? 54 : 76
   if (narrow.matches) {
     const top = $('status').getBoundingClientRect().bottom + 8, floor = state.chosen ? $('card').getBoundingClientRect().top : $('key').getBoundingClientRect().top
     return { x: w / 2, y: (top + floor) / 2, r: Math.max(70, Math.min((w / 2) * 0.86, (floor - top) * 0.44)) }
   }
-  const left = Math.min(330, w * 0.27), right = state.chosen ? 320 : 20
+  const left = $('key').getBoundingClientRect().right + 20, right = state.chosen ? w - $('card').getBoundingClientRect().left + 10 : 20
   return { x: left + (w - left - right) / 2, y: (h - tape) / 2 + 6, r: Math.min((w - left - right) / 2, (h - tape) / 2) * 0.69 }
 }
 
@@ -118,6 +118,12 @@ function nextPass() {
     : all.length ? `It next passes your pin ${when(all[0].ms)}, but you will not be able to see it in the next two days.` : 'It does not pass over your pin in the next two days.'
 }
 
+const PHOTO = {
+  loading: 'Getting the NASA photo of this place. It can take a few seconds.',
+  photo: `The ground is a real NASA photo from ${PHOTO_DAY}, clouds and all.`,
+  night: 'The sun hardly rises here in this season, so this is NASA’s cloudless map.',
+  map: 'The newest photo has not arrived, so this is NASA’s cloudless map. I keep trying.',
+}
 $('shut').onclick = () => choose(null)
 function look(open) {
   state.looking = open
@@ -125,7 +131,7 @@ function look(open) {
   for (const part of document.querySelectorAll('header, #key, #card, footer, #globe')) part.inert = open
   if (open) {
     $('eye-title').textContent = state.chosen.name
-    $('eye-photo').textContent = `The ground is a real NASA photo from ${PHOTO_DAY}, clouds and all.`
+    $('eye-photo').textContent = PHOTO.loading
     facts()
     $('eye-shut').focus()
   } else $('look').focus()
@@ -214,7 +220,8 @@ scene.renderer.setAnimationLoop((real) => {
   }
   if (chosen?.orbit && chosen.point) {
     const { lon, lat } = toPlace(chosen.point), sunLat = toPlace(sun(ms)).lat;
-    (state.looking ? large : small).draw(lon, lat, sunLat)
+    const seen = (state.looking ? large : small).draw(lon, lat, sunLat, state.rate > 60)
+    if (state.looking && $('eye-photo').textContent !== PHOTO[seen]) $('eye-photo').textContent = PHOTO[seen]
   }
   if (real - second > (state.rate > 1 ? 250 : 1000)) {
     second = real
