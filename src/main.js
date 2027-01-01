@@ -140,6 +140,7 @@ function here() {
   const names = make('span', {}, ...over.slice(0, 3).flatMap((s, i) => [i ? ', ' : ': ', link(s)]), over.length > 3 ? ` and ${over.length - 3} more` : '')
   $('here').replaceChildren(make('b', { textContent: `${over.length || 'None'} over ${area.name} now` }), names, '. ',
     ...(next ? ['Next: ', link(next.satellite), wait === 1 ? ' in a minute.' : ` in ${wait} minutes.`] : ['No other one comes in the next two hours.']))
+  $('hint').textContent = state.chosen ? $('hint').textContent : `Satellites float high above the map, so they can look shifted to one side. The red dots show the exact spots below them.`
   $('status').hidden = true
   $('here').hidden = false
   document.body.classList.add('pinned')
@@ -211,7 +212,6 @@ globe.addEventListener('pointerup', (e) => {
   scene.setPin(place)
   here()
   if (state.chosen) nextPass()
-  else $('hint').textContent = `Your pin is in ${state.pin.area.name}. Now pick a satellite to see when it passes over you.`
 })
 globe.addEventListener('pointercancel', (e) => fingers.delete(e.pointerId))
 globe.addEventListener('pointerleave', () => { $('tip').hidden = true })

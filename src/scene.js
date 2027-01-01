@@ -3,6 +3,8 @@ import * as THREE from 'three'
 import { Line2 } from 'three/addons/lines/Line2.js'
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'
 import { where, toPoint, toPlace, sun, period } from './sky.js'
 
 const TRAIL = 11, STEP = 24000 // points in a trail, and the time between them
@@ -51,9 +53,9 @@ const RING = /* glsl */ `
     gl_FragColor = vec4(.086, .196, .29, max(max(ink * .55, band), shade));
   }`
 
-// Small drawings, all in one picture: star, watcher, station, volcano, fire, storm, ice
+// Small drawings, all in one picture: star, watcher, station, volcano, fire, storm, ice, foot of a line
 function drawings() {
-  const S = 128, kinds = ['star', 'eye', 'station', 'volcano', 'fire', 'storm', 'ice']
+  const S = 128, kinds = ['star', 'eye', 'station', 'volcano', 'fire', 'storm', 'ice', 'foot']
   const canvas = Object.assign(document.createElement('canvas'), { width: S * 8, height: S }), pen = canvas.getContext('2d')
   const shape = (i, draw) => { pen.save(); pen.translate(S * i + S / 2, S / 2); pen.lineJoin = pen.lineCap = 'round'; draw(); pen.restore() }
   const paint = (fill, line = 7) => { pen.lineWidth = line * 2; pen.strokeStyle = '#f4f1e2'; pen.stroke(); pen.fillStyle = fill; pen.fill() }
@@ -96,6 +98,7 @@ function drawings() {
     pen.lineWidth = 20; pen.strokeStyle = '#f4f1e2'; pen.stroke(); pen.lineWidth = 9; pen.strokeStyle = '#5b4a86'; pen.stroke()
   })
   shape(6, () => { pen.beginPath(); pen.moveTo(-42, 30); pen.lineTo(-20, -20); pen.lineTo(-4, -4); pen.lineTo(12, -40); pen.lineTo(42, 30); pen.closePath(); paint('#4d8fa8') })
+  shape(7, () => { pen.beginPath(); pen.arc(0, 0, 34, 0, 7); paint(COLOUR.home, 11) })
   const map = new THREE.CanvasTexture(canvas)
   map.flipY = false
   return { map, index: Object.fromEntries(kinds.map((k, i) => [k, i])) }
@@ -169,6 +172,13 @@ export class Scene {
     this.satellites = list
     this.dots = this.points(list, (s) => ({ home: 'station', bright: 'star', watch: 'eye' })[s.layer], (s) => SIZE[s.layer])
     this.dots.renderOrder = 6
+    // Lines from the satellites above the pinned country down to the ground, with a dot where each one lands
+    this.drops = new LineSegments2(new LineSegmentsGeometry(), new LineMaterial({ color: '#f4f1e2', linewidth: 1.6, transparent: true, opacity: 0.9 }))
+    this.feet = this.points(list, () => 'foot', () => 0)
+    this.drops.frustumCulled = this.drops.visible = false
+    this.drops.renderOrder = 4
+    this.feet.renderOrder = 5
+    this.scene.add(this.drops)
     const parts = (TRAIL - 1) * 2, n = list.length * parts
     const geometry = new THREE.BufferGeometry(), fade = new Float32Array(n), ink = new Float32Array(n * 3)
     list.forEach((s, i) => {
@@ -378,5 +388,19 @@ export class Scene {
       }
     })
     for (const a of [position, aShow, aSize, trail]) a.needsUpdate = true
+
+    const over = [...(this.over ?? [])].filter((s) => s.point && this.shown[s.layer]), foot = this.feet.geometry.attributes
+    this.feet.material.uniforms.uDpr.value = dpr
+    this.feet.visible = this.drops.visible = over.length > 0
+    if (!over.length) return
+    const ends = over.flatMap((s, i) => {
+      const r = Math.hypot(...s.point), ground = s.point.map((v) => (v / r) * 1.003)
+      foot.position.setXYZ(i, ...ground)
+      return [...ground, ...s.point]
+    })
+    for (let i = 0; i < foot.aSize.count; i++) foot.aSize.setX(i, i < over.length ? 10 * grow : 0)
+    this.drops.geometry.dispose()
+    this.drops.geometry = new LineSegmentsGeometry().setPositions(ends)
+    foot.position.needsUpdate = foot.aSize.needsUpdate = true
   }
 }
