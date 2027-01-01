@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ink Orbit</title>
+    <meta name="description" content="A hand-drawn atlas with real satellites moving over it, right now. Pick one and look down through it." />
+    <meta name="theme-color" content="#b7cec5" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b7cec5'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23eef1e0' stroke='%2316324a' stroke-width='1.6'/%3E%3Cellipse cx='16' cy='16' rx='13' ry='4.5' fill='none' stroke='%2316324a' stroke-width='1.4' transform='rotate(-28 16 16)'/%3E%3Ccircle cx='27' cy='10' r='2.6' fill='%23c8402a'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="globe" tabindex="0" role="application" aria-label="Globe. Arrow keys turn it, plus and minus zoom."></canvas>
+    <p id="tip" aria-hidden="true" hidden></p>
+    <div id="mark" aria-hidden="true" hidden><i></i><span></span></div>
+
+    <header>
+      <h1>Ink Orbit</h1>
+      <p class="lead">An old atlas with the real sky above it. Every mark you see is out there right now.</p>
+      <p id="status" role="status"></p>
+    </header>
+
+    <section id="key" aria-label="What is on the map">
+      <form id="find">
+        <label for="name">Find a satellite</label>
+        <input id="name" list="names" autocomplete="off" spellcheck="false" placeholder="Type a name, like Landsat 9" />
+        <datalist id="names"></datalist>
+      </form>
+      <ul id="famous"></ul>
+      <ul id="layers"></ul>
+      <p id="hint">Click a satellite to follow it. Click the map to leave a pin.</p>
+    </section>
+
+    <aside id="card" aria-label="Chosen mark" hidden>
+      <button id="shut" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      </button>
+      <button id="lens" aria-label="Look down through this satellite"><canvas></canvas></button>
+      <h2 id="title"></h2>
+      <p id="about"></p>
+      <dl id="facts"></dl>
+      <p id="pass"></p>
+      <button id="look" class="solid">Look down through it</button>
+    </aside>
+
+    <footer>
+      <div id="rates" role="group" aria-label="Speed of time"></div>
+      <canvas id="tape" tabindex="0" role="slider" aria-label="Time" aria-valuemin="-720" aria-valuemax="720"></canvas>
+      <button id="now">Back to now</button>
+    </footer>
+
+    <section id="eye" role="dialog" aria-modal="true" aria-labelledby="eye-title" hidden>
+      <div id="glass"><canvas></canvas></div>
+      <div id="notes">
+        <h2 id="eye-title"></h2>
+        <p id="eye-place" aria-live="off"></p>
+        <p id="eye-facts"></p>
+        <p id="eye-photo"></p>
+        <div class="row"><button id="eye-faster"></button><button id="eye-shut" class="solid">Back to the atlas</button></div>
+      </div>
+    </section>
+
+    <noscript>This atlas needs JavaScript.</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

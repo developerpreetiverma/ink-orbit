@@ -1,0 +1,24 @@
+{
+  "name": "ink-orbit",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5321 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource/alegreya-sans": "^6.0.3",
+    "@fontsource/im-fell-dw-pica": "^6.0.0",
+    "d3-geo": "^3.1.2",
+    "satellite.js": "^6.0.2",
+    "three": "^0.188.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "vite": "^5.4.21"
+  }
+}
