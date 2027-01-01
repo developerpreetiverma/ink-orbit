@@ -2,9 +2,9 @@ import './style.css'
 import { Scene } from './scene.js'
 import { Lens, PHOTO_DAY } from './lens.js'
 import { Tape, LIMIT } from './tape.js'
-import { drawAtlas, placeName } from './atlas.js'
+import { drawAtlas, placeName, region } from './atlas.js'
 import { loadSatellites, loadQuakes, loadEvents } from './data.js'
-import { toPlace, sun, lit, passes, speed, period } from './sky.js'
+import { toPlace, sun, lit, passes, above, nextAbove, speed, period } from './sky.js'
 
 const $ = (id) => document.getElementById(id)
 const make = (tag, props, ...kids) => { const node = Object.assign(document.createElement(tag), props); node.append(...kids); return node }
@@ -27,7 +27,7 @@ const clock = () => Date.now() + state.shift
 function area() {
   const w = innerWidth, h = innerHeight, tape = h < 560 ? 54 : 76
   if (narrow.matches) {
-    const top = $('status').getBoundingClientRect().bottom + 8, floor = state.chosen ? $('card').getBoundingClientRect().top : $('key').getBoundingClientRect().top
+    const top = document.querySelector('header').getBoundingClientRect().bottom + 8, floor = state.chosen ? $('card').getBoundingClientRect().top : $('key').getBoundingClientRect().top
     return { x: w / 2, y: (top + floor) / 2, r: Math.max(70, Math.min((w / 2) * 0.86, (floor - top) * 0.44)) }
   }
   const left = $('key').getBoundingClientRect().right + 20, right = state.chosen ? w - $('card').getBoundingClientRect().left + 10 : 20
@@ -118,6 +118,34 @@ function nextPass() {
     : all.length ? `It next passes your pin ${when(all[0].ms)}, but you will not be able to see it in the next two days.` : 'It does not pass over your pin in the next two days.'
 }
 
+// On phones the paper behind the title is as tall as the title
+const head = () => document.documentElement.style.setProperty('--head', `${document.querySelector('header').getBoundingClientRect().bottom}px`)
+
+// What is above the country or sea of the pin, right now
+let coming = null, said = ''
+function here() {
+  if (!state.pin || !scene.satellites.length) return
+  const ms = clock(), area = state.pin.area, list = scene.satellites.filter((s) => scene.shown[s.layer]), over = above(list, area.has, ms)
+  scene.over = new Set(over)
+  const key = `${area.name} ${Object.values(scene.shown)}`
+  if (coming?.key !== key || ms < coming.from || ms >= coming.until) {
+    const next = nextAbove(list, area.has, ms)
+    coming = { key, from: ms, until: next?.ms ?? ms + 3600000, next }
+  }
+  const { next } = coming, wait = next && Math.max(1, Math.round((next.ms - ms) / 60000))
+  const text = `${area.name}|${over.map((s) => s.id)}|${next?.satellite.id}|${wait}`
+  if (text === said) return
+  said = text
+  const link = (s) => make('button', { textContent: s.name, onclick: () => choose(s) })
+  const names = make('span', {}, ...over.slice(0, 3).flatMap((s, i) => [i ? ', ' : ': ', link(s)]), over.length > 3 ? ` and ${over.length - 3} more` : '')
+  $('here').replaceChildren(make('b', { textContent: `${over.length || 'None'} over ${area.name} now` }), names, '. ',
+    ...(next ? ['Next: ', link(next.satellite), wait === 1 ? ' in a minute.' : ` in ${wait} minutes.`] : ['No other one comes in the next two hours.']))
+  $('status').hidden = true
+  $('here').hidden = false
+  document.body.classList.add('pinned')
+  head()
+}
+
 const PHOTO = {
   loading: 'Getting the NASA photo of this place. It can take a few seconds.',
   photo: `The ground is a real NASA photo from ${PHOTO_DAY}, clouds and all.`,
@@ -174,15 +202,16 @@ globe.addEventListener('pointermove', (e) => {
 })
 globe.addEventListener('pointerup', (e) => {
   if (!fingers.delete(e.pointerId) || moved > 6) return
-  const item = scene.pick(e.clientX, e.clientY, e.pointerType === 'mouse' ? 16 : 26)
+  const item = scene.pick(e.clientX, e.clientY, e.pointerType === 'mouse' ? 14 : 19)
   if (item) { $('tip').hidden = true; return choose(item) }
   const place = scene.placeAt(e.clientX, e.clientY)
   if (!place) return
-  state.pin = place
+  state.pin = { ...place, area: region(place.lon, place.lat) }
   state.idle = false
   scene.setPin(place)
+  here()
   if (state.chosen) nextPass()
-  else $('hint').textContent = `Your pin is in ${placeName(place.lon, place.lat)}. Now pick a satellite to see when it passes over you.`
+  else $('hint').textContent = `Your pin is in ${state.pin.area.name}. Now pick a satellite to see when it passes over you.`
 })
 globe.addEventListener('pointercancel', (e) => fingers.delete(e.pointerId))
 globe.addEventListener('pointerleave', () => { $('tip').hidden = true })
@@ -195,7 +224,7 @@ globe.addEventListener('keydown', (e) => {
 
 // Start: the map first, then the live things as they arrive
 scene.resize()
-addEventListener('resize', () => scene.resize())
+addEventListener('resize', () => { scene.resize(); head() })
 let last = performance.now(), second = 0
 scene.renderer.setAnimationLoop((real) => {
   const step = Math.min(0.1, Math.max(0, (real - last) / 1000))
@@ -226,6 +255,7 @@ scene.renderer.setAnimationLoop((real) => {
   if (real - second > (state.rate > 1 ? 250 : 1000)) {
     second = real
     facts()
+    here()
     $('tape').setAttribute('aria-valuenow', Math.round(state.shift / 60000))
     $('tape').setAttribute('aria-valuetext', when(ms))
   }
@@ -240,7 +270,7 @@ loadSatellites().then(({ satellites, at, old }) => {
   for (const layer of ['home', 'bright', 'watch']) count(layer, satellites.filter((s) => s.layer === layer).length)
   $('status').textContent = old
     ? `The live list did not answer, so these orbits are from ${new Date(at).toLocaleDateString([], { day: 'numeric', month: 'long' })}.`
-    : `${satellites.length} real satellites, in their real places.`
+    : `${satellites.length} chosen from more than 11,000, in their real places.`
   const names = new Map(satellites.map((s) => [s.name.toLowerCase(), s]))
   $('names').append(...[...names.values()].map((s) => make('option', { value: s.name })))
   const search = (strict) => {

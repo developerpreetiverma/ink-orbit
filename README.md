@@ -21,7 +21,7 @@ There is no server and no key. Everything runs in your browser.
 
 - Drag the globe to turn it. Scroll or pinch to come closer.
 - Click a satellite to follow it, then press **Look down through it**.
-- Click your town to leave a pin. The card then tells you when that satellite passes over you, and if you can see it.
+- Click your town to leave a pin. The page then counts how many of its satellites are over that country right now, and names the next one. The card then tells you when that satellite passes over you, and if you can see it.
 - Drag the ruler at the bottom to go up to 12 hours back or ahead, or let time run 60 or 600 times faster.
 - The striped side of the globe is where it is night.
 

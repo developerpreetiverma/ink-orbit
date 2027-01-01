@@ -71,6 +71,23 @@ export function passes(orbit, pin, from, hours = 48) {
   return found
 }
 
+// Which satellites are above a piece of the map. `has` tells if a place belongs to it.
+const isAbove = (orbit, has, ms) => {
+  const at = where(orbit, ms), place = at && toPlace(at)
+  return Boolean(place) && has(place.lon, place.lat)
+}
+export const above = (satellites, has, ms) => satellites.filter((s) => isAbove(s.orbit, has, ms))
+
+// The first satellite that comes in from outside, or null when none does within the given minutes
+export function nextAbove(satellites, has, from, minutes = 120) {
+  let out = satellites.filter((s) => !isAbove(s.orbit, has, from))
+  for (let ms = from + 30000; ms <= from + minutes * 60000; ms += 30000) {
+    const satellite = out.find((s) => isAbove(s.orbit, has, ms))
+    if (satellite) return { satellite, ms }
+  }
+  return null
+}
+
 const between = (lon, a, b) => lon >= a && lon < b
 // A plain name for open water
 export function water(lon, lat) {

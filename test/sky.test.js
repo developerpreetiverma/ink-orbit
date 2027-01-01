@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { makeOrbit, where, toPlace, toPoint, sun, lit, passes, period, speed, water, describe } from '../src/sky.js'
+import { makeOrbit, where, toPlace, toPoint, sun, lit, passes, above, nextAbove, period, speed, water, describe } from '../src/sky.js'
 
 const saved = JSON.parse(readFileSync(new URL('../public/saved-orbits.json', import.meta.url)))
 const record = saved.groups.stations.find((r) => r.NORAD_CAT_ID === 25544)
@@ -57,4 +57,13 @@ test('every saved satellite has a position and a readable name', () => {
   }
   assert.equal(describe({ OBJECT_NAME: 'SL-16 R/B', NORAD_CAT_ID: 1 }, 'bright').name, 'SL-16 rocket stage')
   assert.equal(describe({ OBJECT_NAME: 'SENTINEL-2A', NORAD_CAT_ID: 1 }, 'watch').name, 'Sentinel-2A')
+})
+
+test('satellites over a place are counted, and the next one is announced', () => {
+  const list = saved.groups.resource.map((r) => ({ id: r.NORAD_CAT_ID, orbit: makeOrbit(r) })), box = (lon, lat) => lon > 69 && lon < 90 && lat > 8 && lat < 33
+  const inBox = (s, ms) => { const p = toPlace(where(s.orbit, ms)); return box(p.lon, p.lat) }
+  assert.deepEqual(above(list, box, now).map((s) => s.id), list.filter((s) => inBox(s, now)).map((s) => s.id))
+  const next = nextAbove(list, box, now)
+  assert.ok(next && inBox(next.satellite, next.ms) && !inBox(next.satellite, now) && !inBox(next.satellite, next.ms - 30000))
+  assert.equal(nextAbove(list, () => false, now, 5), null)
 })

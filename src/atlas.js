@@ -29,14 +29,19 @@ const FULL = {
 const countries = feature(world, world.objects.countries).features
 const boxes = countries.map(geoBounds)
 
-// The country under a point, or the name of the sea
-export function placeName(lon, lat) {
-  const found = countries.find((country, i) => {
-    const [[west, south], [east, north]] = boxes[i]
-    return lat >= south && lat <= north && (west <= east ? lon >= west && lon <= east : lon >= west || lon <= east) && geoContains(country, [lon, lat])
-  })
-  return found ? FULL[found.properties.name] ?? found.properties.name : water(lon, lat)
+const inside = (i, lon, lat) => {
+  const [[west, south], [east, north]] = boxes[i]
+  return lat >= south && lat <= north && (west <= east ? lon >= west && lon <= east : lon >= west || lon <= east) && geoContains(countries[i], [lon, lat])
 }
+
+// The country or sea under a point: its name, and a way to ask if another point belongs to it too
+export function region(lon, lat) {
+  const i = countries.findIndex((_, n) => inside(n, lon, lat)), name = countries[i]?.properties.name
+  if (i >= 0) return { name: FULL[name] ?? name, has: (x, y) => inside(i, x, y) }
+  const sea = water(lon, lat)
+  return { name: sea, has: (x, y) => water(x, y) === sea && !countries.some((_, n) => inside(n, x, y)) }
+}
+export const placeName = (lon, lat) => region(lon, lat).name
 
 // Neighbours never share a colour
 function colours() {

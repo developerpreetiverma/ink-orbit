@@ -29,6 +29,10 @@ h1 { font: 400 62px/0.95 var(--fell); letter-spacing: -0.01em; }
 .lead { margin-top: 12px; text-wrap: pretty; }
 #status { margin-top: 8px; font: italic 400 17px/1.3 var(--fell); color: var(--soft); }
 
+#here { margin-top: 8px; font-size: 16px; line-height: 1.35; color: var(--soft); pointer-events: auto; text-wrap: pretty; }
+#here b { color: var(--ink); } #here button { display: inline; min-height: 0; padding: 4px 0; margin: -4px 0; font-size: inherit; font-weight: 400; line-height: inherit; color: var(--ink); text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+#here button:hover { color: var(--red); }
+
 #key { position: fixed; left: 34px; bottom: 100px; width: 270px; }
 #find label { display: block; font: italic 400 17px/1 var(--fell); }
 #name { width: 100%; height: 36px; margin-top: 2px; padding: 0; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; background: none; color: inherit; font: inherit; font-size: 18px; outline: none; }
@@ -112,7 +116,7 @@ footer { position: fixed; left: 34px; right: 34px; bottom: 18px; display: grid; 
 
 /* A phone held sideways, or a very low window */
 @media (max-height: 560px) and (orientation: landscape) {
-  header { top: 12px; } h1 { font-size: 36px; } #status { margin-top: 0; font-size: 15px; }
+  header { top: 12px; } h1 { font-size: 36px; } #status, #here { margin-top: 0; font-size: 15px; } #here { line-height: 1.25; } #here span { display: none; }
   header, #key { left: max(18px, env(safe-area-inset-left)); width: 200px; } #key { bottom: 58px; }
   #find label { display: none; } #name { height: 30px; font-size: 16px; } #famous { margin: 0 0 2px; gap: 12px; } #famous button { min-height: 32px; font-size: 15px; }
   #layers label { min-height: 25px; font-size: 15px; grid-template-columns: 16px 1fr auto; } #layers i { width: 16px; height: 16px; } #layers i::after { inset: 3px; } #layers b { font-size: 17px; }
@@ -120,7 +124,7 @@ footer { position: fixed; left: 34px; right: 34px; bottom: 18px; display: grid; 
   h2 { font-size: 24px; } dl { margin: 8px 0; } dl div { padding: 1px 0; font-size: 15px; }
   #look { position: sticky; bottom: 0; width: 100%; min-height: 40px; }
   body::before { width: 270px; } body::after { width: 290px; } footer::before { inset: -4px -18px -4px; } #mark span { display: none; }
-  #famous { justify-content: space-between; } #famous button { white-space: nowrap; font-size: 14px; } #status { white-space: nowrap; }
+  #famous { justify-content: space-between; } #famous button { white-space: nowrap; font-size: 14px; } #status { line-height: 1.15; }
   footer { bottom: 4px; left: 18px; right: 18px; }
   #eye { gap: 34px; padding: 16px 24px; } #glass { width: min(86dvh, 48vw); } #notes h2 { font-size: 28px; } #notes p { margin-top: 5px; font-size: 16px; } #eye-place { min-height: 0; } .row { margin-top: 10px; }
 }
@@ -133,6 +137,7 @@ footer { position: fixed; left: 34px; right: 34px; bottom: 18px; display: grid; 
   header { top: max(14px, env(safe-area-inset-top)); left: 18px; right: 18px; width: auto; }
   h1 { font-size: 42px; } .lead { margin-top: 4px; font-size: 16px; } #status { margin-top: 2px; font-size: 16px; }
   #key { left: 18px; right: 18px; width: auto; bottom: 122px; }
+  .pinned .lead { display: none; } .pinned::before { height: calc(var(--head, 110px) + 44px) !important; }
   .chosen #key { visibility: hidden; }
   #find label { display: none; } #name { height: 40px; }
   #famous { margin: 2px 0; justify-content: space-between; }

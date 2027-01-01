@@ -7,7 +7,7 @@ import { where, toPoint, toPlace, sun, period } from './sky.js'
 
 const TRAIL = 11, STEP = 24000 // points in a trail, and the time between them
 const COLOUR = { home: '#c8402a', bright: '#16324a', watch: '#0a6c6c' }
-const SIZE = { home: 30, bright: 11, watch: 9 }
+const SIZE = { home: 30, bright: 14, watch: 13 }
 const raw = (hex) => new THREE.Color().setStyle(hex, THREE.LinearSRGBColorSpace) // colours used exactly as typed
 
 const GLOBE = {
@@ -356,11 +356,11 @@ export class Scene {
     this.dots.material.uniforms.uDpr.value = dpr
     this.satellites.forEach((s, i) => {
       s.point = where(s.orbit, ms)
-      const show = s.point && this.shown[s.layer] ? (this.chosen && this.chosen !== s ? 0.55 : 1) : 0
+      const show = s.point && this.shown[s.layer] ? (this.chosen && this.chosen !== s ? 0.85 : 1) : 0
       aShow.setX(i, show)
       if (!s.point) return
       position.setXYZ(i, ...s.point)
-      aSize.setX(i, SIZE[s.layer] * grow * (this.chosen === s ? (s.layer === 'home' ? 1.3 : 2) : 1))
+      aSize.setX(i, SIZE[s.layer] * grow * (this.chosen === s ? (s.layer === 'home' ? 1.3 : 2) : this.over?.has(s) ? 1.6 : 1))
       // Old positions are kept, so usually only one new point per trail is needed
       const jump = grid - (s.grid ?? -1e9)
       if (jump !== 0) {
